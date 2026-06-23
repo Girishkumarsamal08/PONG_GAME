@@ -3,10 +3,10 @@
 // Constructor sets the initial size, color, and position of the bat
 Bat::Bat() {
     batShape.setFillColor(Color::White); // Make it white
-    batShape.setSize(Vector2f(400, 10)); // Set width to 400 and height to 10 pixels
+    batShape.setSize(Vector2f({400.f, 10.f})); // Set width to 400 and height to 10 pixels
     
     // Position it horizontally centered and near the bottom of the screen
-    batShape.setPosition(1980 / 2.0f - 200, 1020 - 40); 
+    batShape.setPosition({1980.f / 2.0f - 200.f, 1020.f - 40.f}); 
     
     batSpeed = 5; // Base speed
     batPixelPerSec = 1980 / batSpeed; // Calculate movement speed per second
@@ -23,7 +23,7 @@ void Bat::moveLeft(Time &dt) {
         x = 0; // Prevent the bat from moving past the left edge of the screen
     }
     
-    batShape.setPosition(x, y); // Apply new position
+    batShape.setPosition({x, y}); // Apply new position
 }
 
 // Moves the bat right based on frame time
@@ -36,7 +36,7 @@ void Bat::moveRight(Time &dt) {
         x = 1580; // Prevent the bat from moving past the right edge
     }
     
-    batShape.setPosition(x, y); // Apply new position
+    batShape.setPosition({x, y}); // Apply new position
 }
 // Returns the bat's shape for drawing
 RectangleShape Bat::returnShape() {

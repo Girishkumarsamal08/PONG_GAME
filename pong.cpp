@@ -8,44 +8,39 @@ using namespace sf;
 
 int main() {
     // 1. Setup Window and View
-    VideoMode vm(1980, 1020); // Creates an 800x600 window
+    VideoMode vm({1980, 1020}); // Creates a 1980x1020 window mode
     RenderWindow window(vm, "Pong Game!!!"); 
     
     // Creates a "camera" view mapped to a 1980x1020 resolution. 
-    // This scales the large coordinates used in your objects to fit the 800x600 window.
-    View vw(FloatRect(0, 0, 1980, 1020)); 
+    View vw(FloatRect({0.f, 0.f}, {1980.f, 1020.f})); 
     window.setView(vw);
-   // 2. Setup Game State Variables
+    
+    // 2. Setup Game State Variables
     bool paused = false;
     bool gameOver = false;
-    bool acceptInput = true;
     int lives = 3;
     int score = 0;
     bool incScore = false; // Flag to manage when points can be scored
 
     // 3. Setup Text & Fonts
-    Text livesText, scoreText, messageText;
     Font ft;
   
     // IMPORTANT: Make sure the "KOMIKAP_.ttf" file is in your assets folder/working directory!
-    ft.loadFromFile("font/KOMIKAP_.ttf"); 
+    if (!ft.openFromFile("font/KOMIKAP_.ttf")) {
+        return -1;
+    }
     
-    scoreText.setFont(ft);
+    Text scoreText(ft, "Score = 0", 75);
     scoreText.setFillColor(Color::White);
-    scoreText.setCharacterSize(75);
-    scoreText.setPosition(20, 20); // Top left corner
-    scoreText.setString("Score = 0");
+    scoreText.setPosition({20.f, 20.f}); // Top left corner
 
-    livesText.setFont(ft);
-    livesText.setCharacterSize(75);
+    Text livesText(ft, "Lives = 3", 75);
     livesText.setFillColor(Color::White);
-    livesText.setString("Lives = 3");
 
-    messageText.setFont(ft);
-    messageText.setCharacterSize(75);
+    Text messageText(ft, "Game Over", 75);
     messageText.setFillColor(Color::White);
-    messageText.setString("Game Over");
-     // 4. Instantiate Game Objects
+
+    // 4. Instantiate Game Objects
     Bat bat;   // Create the player bat
     Ball ball; // Create the ball
 
@@ -57,14 +52,13 @@ int main() {
         dt = ct.restart(); // Get the time passed since last frame
 
         // --- EVENT POLLING ---
-        Event ev;
-        while (window.pollEvent(ev)) {
-            if (ev.type == Event::Closed) {
+        while (const std::optional ev = window.pollEvent()) {
+            if (ev->is<Event::Closed>()) {
                 window.close(); // Close game if window "X" is clicked
             }
             // Use event-based key presses for robust menu actions
-            if (ev.type == Event::KeyPressed) {
-                if (ev.key.code == Keyboard::Enter) {
+            if (const auto* keyPressed = ev->getIf<Event::KeyPressed>()) {
+                if (keyPressed->code == Keyboard::Key::Enter) {
                     gameOver = false;
                     paused = false;
                     lives = 3;
@@ -72,7 +66,7 @@ int main() {
                     incScore = false;
                     ball = Ball(); // Re-initialize the ball to starting state
                 }
-                if (ev.key.code == Keyboard::Space) {
+                if (keyPressed->code == Keyboard::Key::Space) {
                     if (!gameOver) {
                         paused = !paused;
                     }
@@ -83,10 +77,10 @@ int main() {
         // --- GAME LOGIC ---
         if (!paused && !gameOver) {
             // Move bat based on arrow keys
-            if (Keyboard::isKeyPressed(Keyboard::Left)) {
+            if (Keyboard::isKeyPressed(Keyboard::Key::Left)) {
                 bat.moveLeft(dt);
             }
-            if (Keyboard::isKeyPressed(Keyboard::Right)) {
+            if (Keyboard::isKeyPressed(Keyboard::Key::Right)) {
                 bat.moveRight(dt);
             }
 
@@ -117,20 +111,20 @@ int main() {
         // Dynamically position lives text on the top right
         FloatRect boundsLive = livesText.getLocalBounds();
         float y = 20;
-        float x = vw.getSize().x - boundsLive.width - 20;
-        livesText.setPosition(x, y);
+        float x = vw.getSize().x - boundsLive.size.x - 20;
+        livesText.setPosition({x, y});
 
         // Update message text based on game state
         if (gameOver) {
             messageText.setString("Game Over!\nPress Enter to Restart");
             FloatRect boundsMessage = messageText.getLocalBounds();
-            messageText.setOrigin(boundsMessage.left + boundsMessage.width / 2.0f, boundsMessage.top + boundsMessage.height / 2.0f);
-            messageText.setPosition(1980 / 2.0f, 1020 / 2.0f);
+            messageText.setOrigin({boundsMessage.position.x + boundsMessage.size.x / 2.0f, boundsMessage.position.y + boundsMessage.size.y / 2.0f});
+            messageText.setPosition({1980.f / 2.0f, 1020.f / 2.0f});
         } else if (paused) {
             messageText.setString("Paused\nPress Space to Resume");
             FloatRect boundsMessage = messageText.getLocalBounds();
-            messageText.setOrigin(boundsMessage.left + boundsMessage.width / 2.0f, boundsMessage.top + boundsMessage.height / 2.0f);
-            messageText.setPosition(1980 / 2.0f, 1020 / 2.0f);
+            messageText.setOrigin({boundsMessage.position.x + boundsMessage.size.x / 2.0f, boundsMessage.position.y + boundsMessage.size.y / 2.0f});
+            messageText.setPosition({1980.f / 2.0f, 1020.f / 2.0f});
         }
         
         window.clear(); // Clear the previous frame
@@ -148,5 +142,5 @@ int main() {
         window.display(); // Push the frame to the screen
     }
 
-return 0;
+    return 0;
 }

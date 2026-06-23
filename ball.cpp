@@ -7,7 +7,7 @@ Ball::Ball() {
     
     pos_x = 60 + rand() % 1870; // Spawn ball at a random horizontal position
     pos_y = 60; // Spawn ball near the top of the screen
-    ballShape.setPosition(pos_x, pos_y); // Apply the starting coordinates
+    ballShape.setPosition({pos_x, pos_y}); // Apply the starting coordinates
     
     moveY = 1; // Start moving downwards
     moveX = 1; // Start moving to the right
@@ -30,7 +30,7 @@ void Ball::upadteBall(Time &dt) {
     // Move the ball based on direction, time passed, and speed
     x = x + moveX * dt.asSeconds() * ballPixelPerSecX;
     y = y + moveY * dt.asSeconds() * ballPixelPerSecy;
-    ballShape.setPosition(x, y); // Apply new position
+    ballShape.setPosition({x, y}); // Apply new position
 }
 
 // Reverses horizontal direction if it hits the right wall (Assuming 1980 is screen width)
@@ -60,7 +60,7 @@ void Ball::ballBounceBottom(bool &incScore, int &live) {
         live = live - 1; // Player loses a life
         pos_x = 60 + rand() % 1870;
         pos_y = 60;
-        ballShape.setPosition(pos_x, pos_y);
+        ballShape.setPosition({pos_x, pos_y});
         moveY = 1;
         moveX = (rand() % 2 == 0) ? 1 : -1;
         incScore = false;
@@ -68,7 +68,7 @@ void Ball::ballBounceBottom(bool &incScore, int &live) {
 }
 // Handles collision with the bat
 void Ball::ballTochesBat(FloatRect batBound, bool &incScore) {
-    if(ballShape.getGlobalBounds().intersects(batBound) && !incScore) {
+    if(ballShape.getGlobalBounds().findIntersection(batBound).has_value() && !incScore) {
         moveY = -1; // Bounce upwards
         incScore = true; // Allow the player to score on the next top bounce
     }

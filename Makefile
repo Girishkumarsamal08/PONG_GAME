@@ -1,12 +1,6 @@
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra
-
-# Homebrew SFML 2 path detection
-SFML_PREFIX_BREW = /opt/homebrew/opt/sfml@2
-ifneq ($(wildcard $(SFML_PREFIX_BREW)),)
-    CXXFLAGS += -I$(SFML_PREFIX_BREW)/include
-    LDFLAGS += -L$(SFML_PREFIX_BREW)/lib
-endif
+CXXFLAGS = -std=c++17 -Wall -Wextra -I/opt/homebrew/include
+LDFLAGS = -L/opt/homebrew/lib
 
 LIBS = -lsfml-graphics -lsfml-window -lsfml-system
 
