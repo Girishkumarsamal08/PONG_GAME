@@ -1,0 +1,4 @@
+*.o
+pong_game
+game
+.DS_Store
